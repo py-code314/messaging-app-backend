@@ -6,7 +6,9 @@
   "scripts": {
     "start": "nodemon --exec babel-node app.js",
     "lint": "eslint",
-    "lint:fix": "eslint --fix"
+    "lint:fix": "eslint --fix",
+    "prettier": "prettier --check .",
+    "prettier:fix": "prettier --write ."
   },
   "repository": {
     "type": "git",
@@ -29,6 +31,7 @@
     "@babel/preset-env": "^8.1.5",
     "@eslint/js": "^10.0.1",
     "eslint": "^10.17.0",
-    "nodemon": "^3.1.14"
+    "nodemon": "^3.1.14",
+    "prettier": "3.10.2"
   }
 }
