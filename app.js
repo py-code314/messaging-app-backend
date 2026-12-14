@@ -6,13 +6,19 @@ app.use(express.json()) // To read JSON data from client
 app.use(express.urlencoded({ extended: true })) // To parse URL encoded form data
 
 /**
- * -------------- ERROR HANDLER MIDDLEWARE ----------------
+ * -------------------- PASSPORT AUTHENTICATION ----------------------
+ */
+// import './config/passport-local.js' // Local strategy for initial log-in
+// import './config/passport-jwt.js' // JWT strategy for all subsequent log ins
+
+/**
+ * -------------------- ERROR HANDLER MIDDLEWARE ---------------------
  */
 
 // app.use(errorHandler)
 
 /**
- * -------------- SERVER ----------------
+ * ----------------------------- SERVER ------------------------------
  */
 
 // Port to listen on
