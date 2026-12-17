@@ -1,7 +1,15 @@
 /* -------------------- Import packages --------------------------- */
 import 'dotenv/config'
 import express from 'express'
+import cors from 'cors'
+
+/**
+ * ------------------------ GENERAL SETUP ----------------------------
+ */
+
 const app = express()
+// Configure CORS
+app.use(cors()) // TODO: Setup corsOptions later
 
 // Express middleware
 app.use(express.json()) // To read JSON data from client
