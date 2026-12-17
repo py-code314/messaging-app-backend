@@ -1,0 +1,172 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/**
+ * *********  Models **********
+ */
+
+model User {
+  id           String @id @default(uuid())
+  firstName    String
+  lastName     String
+  username     String @unique // For tagging in group chats
+  email        String @unique
+  passwordHash String // Store encrypted passwords
+
+  // Metadata
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  lastSeenAt DateTime? // For figuring out online status
+
+  // Relations
+  profile Profile?
+
+  messages         Message[]
+  friends          User[]             @relation("UserFriends")
+  friendOf         User[]             @relation("UserFriends")
+  creatorChats     Chat[]             @relation("ChatCreator")
+  lastUserChats    Chat[]             @relation("ChatLastUser")
+  chatParticipants ChatParticipants[]
+
+  @@map("users")
+}
+
+model Profile {
+  id            String    @id @default(uuid())
+  bio           String?
+  dateOfBirth   DateTime?
+  avatarUrl     String?
+  statusMessage String?
+  location      String?
+
+  // Metadata
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String @unique
+
+  @@map("profiles")
+}
+
+enum MessageType {
+  TEXT
+  IMAGE
+  MIXED
+}
+
+model Message {
+  id       String      @id @default(uuid())
+  content  String?
+  type     MessageType @default(TEXT)
+  isEdited Boolean     @default(false)
+
+  // Metadata
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt // In case of adding Edit feature
+  deletedAt DateTime?
+
+  // Relations
+  user        User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  senderId    String
+  chat        Chat         @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  chatId      String
+  attachments Attachment[] // TODO: Limit attachments to 5
+
+  @@index([senderId])
+  @@index([chatId, createdAt])
+  @@map("messages")
+}
+
+enum AttachmentType {
+  IMAGE
+}
+
+model Attachment {
+  id           String         @id @default(uuid())
+  thumbnailUrl String
+  fileName     String?
+  storedName   String         @unique
+  fileUrl      String
+  fileType     AttachmentType @default(IMAGE) // Only images are supported
+  fileSize     Int // 20MB size limit
+
+  // Metadata
+  uploadedAt DateTime  @default(now())
+  deletedAt  DateTime?
+
+  // Relations
+  message   Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  messageId String
+
+  @@index([messageId])
+  @@map("attachments")
+}
+
+enum ChatType {
+  DIRECT
+  GROUP
+}
+
+model Chat {
+  id              String    @id @default(uuid())
+  title           String?
+  type            ChatType  @default(DIRECT)
+  lastMessageText String?
+  lastMessageId   String?
+  lastMessageAt   DateTime?
+
+  // Metadata
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  // Relations
+  creator      User?              @relation("ChatCreator", fields: [creatorId], references: [id], onDelete: SetNull)
+  creatorId    String?
+  lastUser     User?              @relation("ChatLastUser", fields: [lastUserId], references: [id], onDelete: SetNull)
+  lastUserId   String?
+  participants ChatParticipants[]
+  messages     Message[]
+
+  @@index([lastUserId])
+  @@index([creatorId])
+  @@map("chats")
+}
+
+enum Role {
+  MEMBER
+  ADMIN
+}
+
+model ChatParticipants {
+  id String @id @default(uuid())
+
+  // Metadata
+  joinedAt DateTime  @default(now())
+  leftAt   DateTime?
+  role     Role      @default(MEMBER)
+
+  // Relations
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+  chat   Chat   @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  chatId String
+
+  @@unique([chatId, userId])
+  @@index([chatId])
+  @@index([userId])
+  @@map("chat_participants")
+}
